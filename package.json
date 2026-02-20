@@ -1,0 +1,37 @@
+{
+  "name": "dev-tools-observer",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript browser library for intercepting HTTP requests and mapping API usage",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "observe": "node scripts/observe.js",
+    "serve:dev": "node server-dev.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@tsconfig/strictest": "^2.0.5",
+    "@vitest/coverage-v8": "^2.1.8",
+    "jsdom": "^28.1.0",
+    "playwright-core": "^1.58.2",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}
