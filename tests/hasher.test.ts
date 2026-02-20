@@ -11,9 +11,9 @@ import {
 } from '../src/hasher.ts';
 
 describe('sha256', () => {
-  it('produces a 64-character hex string', async () => {
+  it('produces a 16-character hex string', async () => {
     const h = await sha256('hello');
-    expect(h).toMatch(/^[0-9a-f]{64}$/);
+    expect(h).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('is deterministic for the same input', async () => {
@@ -31,9 +31,7 @@ describe('sha256', () => {
   it('matches known SHA-256 value', async () => {
     // SHA-256 of empty string
     const h = await sha256('');
-    expect(h).toBe(
-      'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    );
+    expect(h).toBe('e3b0c44298fc1c14');
   });
 });
 
@@ -44,7 +42,7 @@ describe('hashToken', () => {
     const h1 = await hashToken('Bearer');
     const h2 = await hashToken('Bearer');
     expect(h1).toBe(h2);
-    expect(h1).toMatch(/^[0-9a-f]{64}$/);
+    expect(h1).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('returns unique hash per token', async () => {
@@ -61,8 +59,8 @@ describe('hashSpaceSplit', () => {
     const result = await hashSpaceSplit('Bearer eyJhbGci...');
     const parts = result.split(' ');
     expect(parts).toHaveLength(2);
-    expect(parts[0]).toMatch(/^[0-9a-f]{64}$/);
-    expect(parts[1]).toMatch(/^[0-9a-f]{64}$/);
+    expect(parts[0]).toMatch(/^[0-9a-f]{16}$/);
+    expect(parts[1]).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('preserves structural information (2-part vs 1-part)', async () => {
@@ -82,7 +80,7 @@ describe('hashSpaceSplit', () => {
   it('handles single token with no spaces', async () => {
     const result = await hashSpaceSplit('simplevalue');
     expect(result.split(' ')).toHaveLength(1);
-    expect(result).toMatch(/^[0-9a-f]{64}$/);
+    expect(result).toMatch(/^[0-9a-f]{16}$/);
   });
 });
 
@@ -114,13 +112,13 @@ describe('hashQueryParams', () => {
 
   it('hashes each param as a single token (no space-split)', async () => {
     const result = await hashQueryParams({ page: ['1'], sort: ['name'] });
-    expect(result['page']).toMatch(/^[0-9a-f]{64}$/);
-    expect(result['sort']).toMatch(/^[0-9a-f]{64}$/);
+    expect(result['page']).toMatch(/^[0-9a-f]{16}$/);
+    expect(result['sort']).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('joins multi-value params and hashes as one token', async () => {
     const result = await hashQueryParams({ ids: ['1', '2', '3'] });
-    expect(result['ids']).toMatch(/^[0-9a-f]{64}$/);
+    expect(result['ids']).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('handles empty params', async () => {
@@ -134,12 +132,12 @@ describe('hashJsonTree', () => {
 
   it('hashes string leaves', async () => {
     const result = await hashJsonTree('hello');
-    expect(result).toMatch(/^[0-9a-f]{64}$/);
+    expect(result).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('hashes number leaves', async () => {
     const result = await hashJsonTree(42);
-    expect(result).toMatch(/^[0-9a-f]{64}$/);
+    expect(result).toMatch(/^[0-9a-f]{16}$/);
   });
 
   it('preserves null as-is', async () => {
@@ -158,8 +156,8 @@ describe('hashJsonTree', () => {
       age: 30,
       active: true,
     })) as Record<string, unknown>;
-    expect(result['name']).toMatch(/^[0-9a-f]{64}$/);
-    expect(result['age']).toMatch(/^[0-9a-f]{64}$/);
+    expect(result['name']).toMatch(/^[0-9a-f]{16}$/);
+    expect(result['age']).toMatch(/^[0-9a-f]{16}$/);
     expect(result['active']).toBe(true);
   });
 
@@ -167,7 +165,7 @@ describe('hashJsonTree', () => {
     const result = (await hashJsonTree(['a', 'b', 'c'])) as unknown[];
     expect(result).toHaveLength(3);
     for (const item of result) {
-      expect(item).toMatch(/^[0-9a-f]{64}$/);
+      expect(item).toMatch(/^[0-9a-f]{16}$/);
     }
   });
 
@@ -178,7 +176,7 @@ describe('hashJsonTree', () => {
     const user = result['user'] as Record<string, unknown>;
     expect(Object.keys(user)).toContain('id');
     expect(Object.keys(user)).toContain('name');
-    expect(user['id']).toMatch(/^[0-9a-f]{64}$/);
+    expect(user['id']).toMatch(/^[0-9a-f]{16}$/);
   });
 });
 
@@ -208,8 +206,8 @@ describe('hashBody', () => {
     expect(result?.type).toBe('json');
     if (result?.type === 'json') {
       const data = result.data as Record<string, unknown>;
-      expect(data['name']).toMatch(/^[0-9a-f]{64}$/);
-      expect(data['age']).toMatch(/^[0-9a-f]{64}$/);
+      expect(data['name']).toMatch(/^[0-9a-f]{16}$/);
+      expect(data['age']).toMatch(/^[0-9a-f]{16}$/);
     }
   });
 
@@ -220,8 +218,8 @@ describe('hashBody', () => {
     );
     expect(result?.type).toBe('form');
     if (result?.type === 'form') {
-      expect(result.data['username']).toMatch(/^[0-9a-f]{64}$/);
-      expect(result.data['password']).toMatch(/^[0-9a-f]{64}$/);
+      expect(result.data['username']).toMatch(/^[0-9a-f]{16}$/);
+      expect(result.data['password']).toMatch(/^[0-9a-f]{16}$/);
     }
   });
 
@@ -251,7 +249,7 @@ describe('hashBody – GraphQL', () => {
     if (result?.type === 'graphql') {
       expect(result.operationName).toBeUndefined();
       expect(typeof result.data).toBe('string');
-      expect(result.data as string).toMatch(/^[0-9a-f]{64}(\s[0-9a-f]{64})*$/);
+      expect(result.data as string).toMatch(/^[0-9a-f]{16}(\s[0-9a-f]{16})*$/);
     }
   });
 
@@ -302,7 +300,7 @@ describe('hashBody – GraphQL', () => {
     if (result?.type === 'graphql') {
       const data = result.data as Record<string, unknown>;
       const variables = data['variables'] as Record<string, unknown>;
-      expect(variables['userId']).toMatch(/^[0-9a-f]{64}$/);
+      expect(variables['userId']).toMatch(/^[0-9a-f]{16}$/);
     }
   });
 });
