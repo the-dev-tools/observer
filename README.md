@@ -20,11 +20,21 @@ Call `ObserverSDK.destroy()` to remove interceptors and stop the flush timer (e.
 ## Commands
 
 ```bash
+npm run build          # tsup → dist/ (ESM + CJS + IIFE bundles)
+npm run observe        # launch headed Chrome with SDK injected into every page
+npm run serve:dev      # start a local ingest server on http://localhost:3737/ingest
 npm test               # vitest run (jsdom environment)
 npm run test:watch     # vitest watch mode
 npm run test:coverage  # v8 coverage report
 npm run typecheck      # tsc --noEmit (strict, zero errors required)
-npm run build          # tsup → dist/ (ESM + CJS + IIFE bundles)
+```
+
+`npm run observe` opens a Chrome window and injects the SDK into every page you visit. Captured batches are forwarded to `DT_ENDPOINT` (default `http://localhost:3737/ingest`) via a Playwright CDP bridge — no gzip or keepalive issues. Environment variables:
+
+```bash
+DT_ENDPOINT=http://localhost:3737/ingest  # ingest server URL
+DT_FLUSH_MS=5000                          # ms between automatic flushes
+DT_ORG_ID=default                         # X-Org-Id header sent with every batch
 ```
 
 ---
